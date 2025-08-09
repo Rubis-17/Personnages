@@ -1,0 +1,212 @@
+
+📜 Liste des personnages
+html
+Copier
+Modifier
+<ul id="liste-personnages"></ul>
+Un élément HTML qui affiche une liste de personnages.
+
+Il est vide au départ, mais il sera rempli en JavaScript (app.js).
+
+Le id="liste-personnages" permet d’y accéder facilement depuis le script.
+
+➕ Formulaire pour ajouter un personnage
+html
+Copier
+Modifier
+<h2>Ajouter un personnage</h2>
+<form id="form-ajout">
+Ce formulaire permet d’ajouter un nouveau personnage.
+
+Ensuite :
+
+html
+Copier
+Modifier
+<label for="nom">Nom :</label>
+<input type="text" id="nom" name="nom" required />
+Champ texte pour entrer le nom du personnage (ex : Mario).
+
+required = l'utilisateur doit remplir ce champ.
+
+html
+Copier
+Modifier
+<label for="classe">Classe :</label>
+<input type="text" id="classe" name="classe" required />
+Champ texte pour entrer la classe du personnage (ex : Guerrier, Magicien, etc.)
+
+html
+Copier
+Modifier
+<button type="submit">Ajouter</button>
+</form>
+Bouton pour envoyer le formulaire.
+
+Quand tu cliques dessus, le JavaScript va interagir avec ton API Express (vue plus tôt) pour ajouter un personnage.
+
+4. Le script JavaScript
+html
+Copier
+Modifier
+<script src="app.js"></script>
+</body>
+</html>
+Cette ligne charge un fichier JavaScript appelé app.js (il doit être dans le dossier public).
+
+Ce fichier contiendra le code qui va interagir avec le serveur : afficher les personnages, gérer les clics, envoyer les données du formulaire, etc.
+
+
+
+
+  /*
+  ✅ Fonction : chargerPersonnages()
+js
+Copier
+Modifier
+async function chargerPersonnages() {
+    const response = await fetch('/characters');
+    const personnages = await response.json();
+fetch('/characters') : on demande au serveur Express la liste des personnages.
+
+await : on attend la réponse (comme une promesse).
+
+personnages est maintenant un tableau JS avec tous les personnages.
+
+js
+Copier
+Modifier
+    const ul = document.getElementById('liste-personnages');
+    ul.innerHTML = '';
+On prend la balise <ul> (dans le HTML).
+
+ul.innerHTML = '' : on vide la liste actuelle pour la remplir à jour (on évite les doublons).
+
+js
+Copier
+Modifier
+    personnages.forEach(p => {
+      const li = document.createElement('li');
+Pour chaque personnage (p), on crée un nouvel élément <li> (ligne dans la liste).
+
+💬 Bloc d'infos sur le personnage :
+js
+Copier
+Modifier
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'info';
+      infoDiv.textContent = `ID: ${p.id}, Nom: ${p.nom}, Classe: ${p.classe}`;
+On crée un bloc <div> avec la classe CSS info.
+
+On y met le texte du personnage, avec ses infos.
+
+❌ Bouton Supprimer
+js
+Copier
+Modifier
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'Supprimer';
+      deleteBtn.className = 'delete-btn';
+Crée un bouton rouge avec le texte “Supprimer”.
+
+Applique la classe CSS pour le style.
+
+🧨 Action du bouton "Supprimer"
+js
+Copier
+Modifier
+      deleteBtn.onclick = async () => {
+        if (confirm(`Supprimer ${p.nom} ?`)) {
+          const res = await fetch(`/characters/${p.id}`, {
+            method: 'DELETE'
+          });
+Quand on clique, on demande une confirmation.
+
+Si oui → on envoie une requête DELETE au serveur pour supprimer ce personnage via son ID.
+
+js
+Copier
+Modifier
+          if (res.status === 204) {
+            chargerPersonnages();
+          } else {
+            alert("Erreur lors de la suppression !");
+          }
+        }
+      };
+Si la suppression fonctionne (204 = OK sans contenu), on recharge la liste.
+
+Sinon, on affiche une erreur.
+
+📌 Ajout dans la liste HTML
+js
+Copier
+Modifier
+      li.appendChild(infoDiv);
+      li.appendChild(deleteBtn);
+      ul.appendChild(li);
+    });
+}
+On place dans le <li> :
+
+Les infos du perso
+
+Le bouton Supprimer
+
+Puis on ajoute le <li> dans la liste <ul>.
+
+➕ Ajouter un personnage via le formulaire
+js
+Copier
+Modifier
+document.getElementById('form-ajout').addEventListener('submit', async function (e) {
+  e.preventDefault();
+On écoute le formulaire.
+
+e.preventDefault() empêche le rechargement de la page.
+
+js
+Copier
+Modifier
+  const nom = document.getElementById('nom').value;
+  const classe = document.getElementById('classe').value;
+On récupère ce que l’utilisateur a tapé dans les deux champs.
+
+js
+Copier
+Modifier
+  const response = await fetch('/characters', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nom, classe })
+  });
+On envoie une requête POST au serveur pour créer un personnage.
+
+Les données (nom, classe) sont envoyées au format JSON.
+
+js
+Copier
+Modifier
+  if (response.ok) {
+    document.getElementById('form-ajout').reset();
+    chargerPersonnages();
+  } else {
+    alert("Erreur lors de l'ajout !");
+  }
+});
+Si ça marche :
+
+On vide le formulaire
+
+Et on recharge la liste à jour
+
+Sinon : message d'erreur
+
+🚀 Lancer tout au chargement de la page
+js
+Copier
+Modifier
+window.onload = chargerPersonnages;
+Dès que la page est chargée, on appelle chargerPersonnages() pour afficher les persos existants.
+
+  */
